@@ -1,0 +1,669 @@
+<title>Presupuestador</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#1b2430; --muted:#64707f; --line:#dfe4ea;
+  --brand:#1f4e79; --brand-ink:#fff; --danger:#b3261e; --ok:#1d7a46;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:var(--brand)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand);color:var(--brand-ink);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;flex:1;min-width:140px}
+main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.card>h2,.card>summary{font-size:15px;margin:0 0 10px;font-weight:700}
+details.card>summary{cursor:pointer;list-style:none;margin:0}
+details.card[open]>summary{margin-bottom:10px}
+details.card>summary::after{content:"▾";float:right;color:var(--muted)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600}
+input,textarea,select{width:100%;margin-top:3px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:var(--brand)}
+textarea{resize:vertical;min-height:40px}
+input[type=color]{padding:2px;height:40px}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{background:#f0f3f7}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+button.primary:hover{filter:brightness(1.1)}
+header.top button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+header.top button:hover{background:rgba(255,255,255,.25)}
+button.icon{padding:6px 9px;line-height:1}
+button.danger{color:var(--danger)}
+.sec-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.sec-head input{font-weight:700;margin:0}
+.item{border-top:1px dashed var(--line);padding:10px 0}
+.item:first-of-type{border-top:0}
+.item textarea{margin:0 0 6px}
+.item-nums{display:grid;grid-template-columns:70px 80px minmax(90px,1fr) minmax(90px,1fr) auto;gap:8px;align-items:end}
+.sub{font-size:12px;color:var(--muted)}
+.sub b{display:block;font-size:14px;color:var(--ink);padding:9px 0;text-align:right}
+.sec-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
+.sec-foot .t{font-size:13px;color:var(--muted)}
+.sec-foot .t b{color:var(--ink)}
+.totals{display:grid;grid-template-columns:1fr auto;gap:4px 16px;max-width:360px;margin-left:auto;margin-top:12px}
+.totals div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.totals .big{font-size:18px;font-weight:800;color:var(--brand);border-top:2px solid var(--brand);padding-top:6px;margin-top:4px}
+.logo-row{display:flex;align-items:center;gap:12px}
+.logo-row img{max-height:56px;max-width:140px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.bar .tot{font-size:12px;color:var(--muted)}
+.bar .tot b{display:block;font-size:20px;color:var(--ink)}
+.bar button{padding:12px 20px;font-size:16px}
+dialog{border:0;border-radius:14px;padding:18px;max-width:520px;width:calc(100% - 28px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 10px}
+.stack{display:grid;gap:8px}
+.stack a.btn{display:block;text-align:center;text-decoration:none;font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.saved{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.saved .meta{flex:1;min-width:0}
+.saved .meta b,.saved .meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved .meta span{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:9px 16px;border-radius:20px;z-index:50;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .item-nums{grid-template-columns:62px 62px 1fr;}
+  .item-nums .sub{grid-column:1/3}
+  .item-nums .sub b{text-align:left;padding:4px 0 0}
+  .item-nums button{justify-self:end}
+}
+</style>
+
+
+<header class="top">
+  <h1>📋 Presupuestador</h1>
+  <button id="btnNew">Nuevo</button>
+  <button id="btnSaved">Guardados</button>
+  <button id="btnExample">Ejemplo</button>
+</header>
+
+<main>
+
+  <details class="card" id="companyCard">
+    <summary>🏢 Mis datos (empresa o profesional)</summary>
+    <div class="grid">
+      <div class="full logo-row">
+        <img id="logoPrev" alt="" hidden>
+        <div>
+          <label>Logo (opcional)<input type="file" id="logoFile" accept="image/*"></label>
+          <button id="logoDel" class="icon danger" hidden style="margin-top:6px">Quitar logo</button>
+        </div>
+      </div>
+      <label class="full">Nombre / Razón social<input data-bind="company.name" placeholder="Ej. Constructora Pérez e Hijos"></label>
+      <label>CUIT / RUT / NIF<input data-bind="company.taxId" placeholder="Identificación fiscal"></label>
+      <label>Teléfono / WhatsApp<input data-bind="company.phone" inputmode="tel"></label>
+      <label>Correo electrónico<input data-bind="company.email" type="email"></label>
+      <label>Sitio web<input data-bind="company.web"></label>
+      <label class="full">Dirección<input data-bind="company.address"></label>
+      <label>Color del documento<input type="color" data-bind="company.accent"></label>
+      <label>Moneda (símbolo)<input data-bind="company.currency" placeholder="$ / US$ / €" maxlength="6"></label>
+    </div>
+    <p class="hint">Se guardan en este dispositivo y se reutilizan en todos tus presupuestos.</p>
+  </details>
+
+  <section class="card">
+    <h2>👤 Cliente</h2>
+    <div class="grid">
+      <label class="full">Nombre del cliente<input data-bind="client.name" placeholder="Nombre o empresa"></label>
+      <label>Teléfono / WhatsApp<input data-bind="client.phone" inputmode="tel" placeholder="Con código de país, ej. 5491122334455"></label>
+      <label>Correo electrónico<input data-bind="client.email" type="email"></label>
+      <label class="full">Dirección / ubicación de la obra<input data-bind="client.address"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📄 Datos del presupuesto</h2>
+    <div class="grid">
+      <label class="full">Título o descripción del trabajo<input data-bind="title" placeholder="Ej. Ampliación de vivienda - 2 dormitorios"></label>
+      <label>N° de presupuesto<input data-bind="number"></label>
+      <label>Fecha<input type="date" data-bind="date"></label>
+      <label>Validez (días)<input type="number" inputmode="numeric" min="0" data-bind="validDays"></label>
+      <label>Plazo de ejecución<input data-bind="deadline" placeholder="Ej. 45 días hábiles"></label>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+  <button id="addSection" class="primary" style="width:100%;margin-bottom:14px">+ Agregar rubro / sección</button>
+
+  <section class="card">
+    <h2>💰 Totales</h2>
+    <div class="grid">
+      <label>Descuento (%)<input type="number" inputmode="decimal" step="any" min="0" data-bind="discount"></label>
+      <label>Impuesto (%) <input type="number" inputmode="decimal" step="any" min="0" data-bind="tax"></label>
+      <label>Nombre del impuesto<input data-bind="taxLabel" placeholder="IVA"></label>
+      <label>Anticipo requerido (%)<input type="number" inputmode="decimal" step="any" min="0" data-bind="advance"></label>
+    </div>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section class="card">
+    <h2>📝 Condiciones</h2>
+    <div class="grid">
+      <label class="full">Forma de pago<textarea data-bind="payment" rows="2" placeholder="Ej. 50% al inicio, 30% a mitad de obra, 20% a la entrega"></textarea></label>
+      <label class="full">Incluye / No incluye / Observaciones<textarea data-bind="notes" rows="4" placeholder="Ej. Los materiales corren por cuenta del cliente. No incluye trámites municipales."></textarea></label>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="tot">TOTAL<b id="barTotal">$ 0,00</b></div>
+  <button class="primary" id="btnPdf">Generar PDF</button>
+</div>
+
+<datalist id="dl-units">
+  <option>u</option><option>m²</option><option>m³</option><option>ml</option><option>gl</option>
+  <option>kg</option><option>hs</option><option>día</option><option>mes</option><option>jornal</option><option>bolsa</option><option>lote</option>
+</datalist>
+<datalist id="dl-rubros">
+  <option>Trabajos preliminares</option><option>Demolición</option><option>Movimiento de suelos</option>
+  <option>Fundaciones</option><option>Estructura de hormigón armado</option><option>Albañilería</option>
+  <option>Techos y cubiertas</option><option>Instalación eléctrica</option><option>Instalación sanitaria</option>
+  <option>Instalación de gas</option><option>Revoques y cielorrasos</option><option>Pisos y revestimientos</option>
+  <option>Carpintería</option><option>Pintura</option><option>Mano de obra</option><option>Materiales</option>
+  <option>Servicios</option><option>Otros</option>
+</datalist>
+
+<dialog id="dlgSend">
+  <h3>✅ Presupuesto listo</h3>
+  <p id="sendInfo" class="hint" style="margin-top:0"></p>
+  <div class="stack">
+    <button class="primary" id="sShare">📤 Compartir (WhatsApp, correo, etc.)</button>
+    <button id="sDownload">⬇️ Descargar PDF</button>
+    <a class="btn" id="sWa" target="_blank" rel="noopener">💬 Abrir WhatsApp con mensaje</a>
+    <button id="sMail">📋 Copiar mensaje para enviar</button>
+  </div>
+  <label style="margin-top:8px">Mensaje<textarea id="msgBox" readonly rows="4"></textarea></label>
+  <p class="hint">Descargá el PDF y adjuntalo en WhatsApp o en el correo.</p>
+  <button id="sClose" style="margin-top:10px;width:100%">Cerrar</button>
+</dialog>
+
+<dialog id="dlgSaved">
+  <h3>📂 Presupuestos guardados</h3>
+  <div id="savedList"></div>
+  <div class="stack" style="margin-top:10px">
+    <button id="bkExport">Exportar respaldo (.json)</button>
+    <label style="text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:400">Importar respaldo<input type="file" id="bkImport" accept="application/json" hidden></label>
+    <button id="savedClose">Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgAsk"><p id="askMsg" style="margin-top:0"></p><div class="stack"><button class="primary" id="askYes">Continuar</button><button id="askNo">Cancelar</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('No se pudo guardar (almacenamiento lleno o bloqueado)');return false}}
+};
+function ask(msg){return new Promise(res=>{const d=$('#dlgAsk');$('#askMsg').textContent=msg;
+  const done=v=>{d.close();$('#askYes').onclick=$('#askNo').onclick=null;res(v)};
+  $('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal()})}
+let dlCap=null;
+try{window.claude?.use?.('downloads').then(d=>{dlCap=d}).catch(()=>{})}catch(e){}
+async function saveFile(filename,data){
+  if(!dlCap){toast('La descarga no está disponible en esta vista');return}
+  try{await dlCap.save({filename,data});toast('Archivo guardado')}
+  catch(e){if(e&&e.code!=='declined')toast('No se pudo guardar el archivo')}
+}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+const today = ()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parseDate = s=>{const [y,m,d]=(s||today()).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmtDate = d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+
+/* ---------- estado ---------- */
+const defaultCompany = {name:'',taxId:'',phone:'',email:'',web:'',address:'',accent:'#1f4e79',currency:'$',logo:'',logoW:0,logoH:0};
+let company = Object.assign({},defaultCompany,store.get('pp_company',{}));
+
+function nextNumber(){
+  const n = (store.get('pp_counter',0)||0)+1;
+  return String(n).padStart(4,'0');
+}
+function newState(){
+  return {
+    id:uid(), number:nextNumber(), date:today(), validDays:15, deadline:'', title:'',
+    client:{name:'',phone:'',email:'',address:''},
+    sections:[{id:uid(),title:'',items:[{id:uid(),desc:'',unit:'u',qty:1,price:0}]}],
+    discount:0, tax:0, taxLabel:'IVA', advance:0, payment:'', notes:'', updated:Date.now()
+  };
+}
+let S;
+
+function getPath(path){
+  const root = path.startsWith('company.') ? company : S;
+  const keys = (path.startsWith('company.')?path.slice(8):path).split('.');
+  return {root,keys};
+}
+function getVal(path){const {root,keys}=getPath(path);return keys.reduce((o,k)=>o?.[k],root)}
+function setVal(path,v){const {root,keys}=getPath(path);const last=keys.pop();keys.reduce((o,k)=>o[k],root)[last]=v}
+
+/* ---------- cálculos ---------- */
+const itemSub = it=>num(it.qty)*num(it.price);
+function calc(){
+  const secTotals = S.sections.map(s=>s.items.reduce((a,i)=>a+itemSub(i),0));
+  const subtotal = secTotals.reduce((a,b)=>a+b,0);
+  const discount = subtotal*num(S.discount)/100;
+  const base = subtotal-discount;
+  const tax = base*num(S.tax)/100;
+  const total = base+tax;
+  const advance = total*num(S.advance)/100;
+  return {secTotals,subtotal,discount,base,tax,total,advance,balance:total-advance};
+}
+const nf = new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qf = new Intl.NumberFormat('es-AR',{minimumFractionDigits:0,maximumFractionDigits:3});
+const money = n=>`${company.currency||'$'} ${nf.format(n)}`;
+
+/* ---------- render ---------- */
+function renderSections(){
+  $('#sections').innerHTML = S.sections.map((sec,si)=>`
+  <section class="card" data-s="${sec.id}">
+    <div class="sec-head">
+      <input data-k="title" list="dl-rubros" placeholder="Rubro ${si+1} (ej. Albañilería)" value="${esc(sec.title)}">
+      <button class="icon" data-act="sec-up" title="Subir" ${si===0?'disabled':''}>↑</button>
+      <button class="icon" data-act="sec-down" title="Bajar" ${si===S.sections.length-1?'disabled':''}>↓</button>
+      <button class="icon danger" data-act="sec-del" title="Eliminar rubro">✕</button>
+    </div>
+    ${sec.items.map(it=>`
+    <div class="item" data-i="${it.id}">
+      <textarea data-k="desc" rows="1" placeholder="Descripción del trabajo o material">${esc(it.desc)}</textarea>
+      <div class="item-nums">
+        <label>Unidad<input data-k="unit" list="dl-units" value="${esc(it.unit)}"></label>
+        <label>Cant.<input data-k="qty" type="number" inputmode="decimal" step="any" min="0" value="${esc(it.qty)}"></label>
+        <label>Precio unit.<input data-k="price" type="number" inputmode="decimal" step="any" min="0" value="${esc(it.price)}"></label>
+        <div class="sub">Subtotal<b data-sub>${money(itemSub(it))}</b></div>
+        <button class="icon danger" data-act="item-del" title="Eliminar ítem">✕</button>
+      </div>
+    </div>`).join('')}
+    <div class="sec-foot">
+      <button data-act="item-add">+ Ítem</button>
+      <div class="t">Subtotal rubro: <b data-sectotal>${money(0)}</b></div>
+    </div>
+  </section>`).join('');
+  $$('#sections textarea').forEach(autoGrow);
+  updateTotals();
+}
+function autoGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,220)+'px'}
+
+function updateTotals(){
+  const c = calc();
+  $$('#sections section').forEach((el,i)=>{
+    $('[data-sectotal]',el).textContent = money(c.secTotals[i]);
+    $$('.item',el).forEach((r,j)=>{$('[data-sub]',r).textContent = money(itemSub(S.sections[i].items[j]))});
+  });
+  const rows = [['Subtotal',money(c.subtotal)]];
+  if(num(S.discount)>0) rows.push([`Descuento (${qf.format(num(S.discount))}%)`,'− '+money(c.discount)]);
+  if(num(S.tax)>0) rows.push([`${esc(S.taxLabel||'Impuesto')} (${qf.format(num(S.tax))}%)`,money(c.tax)]);
+  let h = rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('');
+  h += `<div class="big">TOTAL</div><div class="big">${money(c.total)}</div>`;
+  if(num(S.advance)>0) h += `<div>Anticipo (${qf.format(num(S.advance))}%)</div><div>${money(c.advance)}</div><div>Saldo</div><div>${money(c.balance)}</div>`;
+  $('#totals').innerHTML = h;
+  $('#barTotal').textContent = money(c.total);
+}
+
+function fillStatic(){
+  $$('[data-bind]').forEach(el=>{const v=getVal(el.dataset.bind);el.value = v==null?'':v});
+  $('#logoPrev').hidden = !company.logo; $('#logoDel').hidden = !company.logo;
+  if(company.logo) $('#logoPrev').src = company.logo;
+}
+
+/* ---------- persistencia ---------- */
+function pristine(){
+  return !S.client.name && !S.title && S.sections.every(s=>!s.title && s.items.every(i=>!i.desc && !num(i.price)));
+}
+let saveT;
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function saveNow(){
+  if(pristine()) return;
+  S.updated = Date.now();
+  const all = store.get('pp_budgets',{});
+  all[S.id] = S;
+  store.set('pp_budgets',all);
+  store.set('pp_last',S.id);
+}
+function loadBudget(b){
+  S = JSON.parse(JSON.stringify(b));
+  S.client = Object.assign({name:'',phone:'',email:'',address:''},S.client);
+  fillStatic(); renderSections();
+}
+function startNew(){
+  saveNow();
+  const n = (store.get('pp_counter',0)||0)+1;
+  S = newState();
+  fillStatic(); renderSections();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function commitNumber(){
+  // el contador avanza al generar un PDF con el número automático
+  const n = parseInt(S.number,10);
+  if(isFinite(n) && n >= (store.get('pp_counter',0)||0)) store.set('pp_counter',n);
+}
+
+/* ---------- eventos del formulario ---------- */
+document.addEventListener('input',e=>{
+  const el = e.target;
+  if(el.dataset.bind){
+    let v = el.value;
+    if(el.type==='number') v = v===''?'':num(v);
+    setVal(el.dataset.bind,v);
+    if(el.dataset.bind.startsWith('company.')){store.set('pp_company',company); if(el.dataset.bind==='company.currency') updateTotals();}
+    else scheduleSave();
+    if(['discount','tax','taxLabel','advance'].includes(el.dataset.bind)) updateTotals();
+    return;
+  }
+  const secEl = el.closest('[data-s]'); if(!secEl) return;
+  const sec = S.sections.find(s=>s.id===secEl.dataset.s);
+  const itEl = el.closest('[data-i]');
+  if(itEl){
+    const it = sec.items.find(i=>i.id===itEl.dataset.i);
+    const k = el.dataset.k; if(!k) return;
+    it[k] = el.type==='number' ? (el.value===''?'':num(el.value)) : el.value;
+    if(k==='desc') autoGrow(el);
+    updateTotals();
+  } else if(el.dataset.k==='title'){ sec.title = el.value; }
+  scheduleSave();
+});
+
+document.addEventListener('click',async e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const secEl = b.closest('[data-s]');
+  const si = S.sections.findIndex(s=>s.id===secEl.dataset.s);
+  const sec = S.sections[si];
+  switch(b.dataset.act){
+    case 'sec-up': if(si>0){[S.sections[si-1],S.sections[si]]=[S.sections[si],S.sections[si-1]]} break;
+    case 'sec-down': if(si<S.sections.length-1){[S.sections[si+1],S.sections[si]]=[S.sections[si],S.sections[si+1]]} break;
+    case 'sec-del':
+      if(sec.items.some(i=>i.desc) && !(await ask('¿Eliminar este rubro y todos sus ítems?'))) return;
+      S.sections.splice(si,1); if(!S.sections.length) S.sections.push({id:uid(),title:'',items:[]}); break;
+    case 'item-add': sec.items.push({id:uid(),desc:'',unit:'u',qty:1,price:0}); break;
+    case 'item-del': {
+      const ii = sec.items.findIndex(i=>i.id===b.closest('[data-i]').dataset.i); sec.items.splice(ii,1); break; }
+  }
+  renderSections(); scheduleSave();
+  if(b.dataset.act==='item-add'){const t=$$('textarea',$(`[data-s="${sec.id}"]`)).pop(); t&&t.focus()}
+});
+
+$('#addSection').onclick = ()=>{
+  S.sections.push({id:uid(),title:'',items:[{id:uid(),desc:'',unit:'u',qty:1,price:0}]});
+  renderSections(); scheduleSave();
+  const last = $$('#sections section').pop(); $('input',last).focus(); last.scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('#btnNew').onclick = async()=>{ if(pristine() || await ask('Se guardará el presupuesto actual y empezarás uno nuevo.')) startNew(); };
+
+/* ---------- logo ---------- */
+$('#logoFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 400, r = Math.min(1, max/Math.max(img.width,img.height));
+      const w = Math.round(img.width*r), h = Math.round(img.height*r);
+      const c = document.createElement('canvas'); c.width=w; c.height=h;
+      const ctx = c.getContext('2d');
+      const png = /png|svg|gif|webp/.test(f.type);
+      if(!png){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+      ctx.drawImage(img,0,0,w,h);
+      company.logo = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg',0.88);
+      company.logoW = w; company.logoH = h;
+      store.set('pp_company',company); fillStatic();
+    };
+    img.onerror = ()=>toast('No se pudo leer la imagen');
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f); e.target.value='';
+};
+$('#logoDel').onclick = ()=>{company.logo='';company.logoW=company.logoH=0;store.set('pp_company',company);fillStatic()};
+
+/* ---------- guardados ---------- */
+function openSaved(){
+  saveNow();
+  const all = Object.values(store.get('pp_budgets',{})).sort((a,b)=>b.updated-a.updated);
+  const L = $('#savedList');
+  if(!all.length){L.innerHTML='<p class="hint">Todavía no hay presupuestos guardados. Se guardan solos mientras escribís.</p>'}
+  else L.innerHTML = all.map(b=>{
+    const prev=S; S=b; const t=calc().total; S=prev;
+    return `<div class="saved" data-id="${b.id}">
+      <div class="meta"><b>N° ${esc(b.number)} · ${esc(b.client?.name||'Sin cliente')}</b><span>${esc(b.title||'Sin título')} · ${money(t)} · ${fmtDate(parseDate(b.date))}</span></div>
+      <button data-sa="open">Abrir</button><button data-sa="dup" title="Duplicar">⧉</button><button class="danger" data-sa="del" title="Borrar">✕</button></div>`}).join('');
+  $('#dlgSaved').showModal();
+}
+$('#btnSaved').onclick = openSaved;
+$('#savedClose').onclick = ()=>$('#dlgSaved').close();
+$('#savedList').onclick = async e=>{
+  const b = e.target.closest('[data-sa]'); if(!b) return;
+  const id = b.closest('.saved').dataset.id; const all = store.get('pp_budgets',{});
+  if(b.dataset.sa==='open'){ saveNow(); loadBudget(all[id]); store.set('pp_last',id); $('#dlgSaved').close(); window.scrollTo(0,0); }
+  if(b.dataset.sa==='dup'){ const c=JSON.parse(JSON.stringify(all[id])); c.id=uid(); c.number=nextNumber(); c.date=today(); c.updated=Date.now(); all[c.id]=c; store.set('pp_budgets',all); store.set('pp_counter',parseInt(c.number,10)); openSaved(); toast('Duplicado como N° '+c.number); }
+  if(b.dataset.sa==='del'){ if(!(await ask('¿Borrar este presupuesto definitivamente?'))) return; delete all[id]; store.set('pp_budgets',all);
+    if(id===S.id){ S=newState(); fillStatic(); renderSections(); } openSaved(); }
+};
+$('#bkExport').onclick = ()=>saveFile(`respaldo-presupuestos-${today()}.json`,JSON.stringify({company,budgets:store.get('pp_budgets',{}),counter:store.get('pp_counter',0)},null,1));
+$('#bkImport').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    const d = JSON.parse(t); if(!d.budgets) throw 0;
+    const all = Object.assign(store.get('pp_budgets',{}),d.budgets); store.set('pp_budgets',all);
+    if(d.company){company=Object.assign({},defaultCompany,d.company);store.set('pp_company',company)}
+    store.set('pp_counter',Math.max(d.counter||0,store.get('pp_counter',0)||0));
+    fillStatic(); openSaved(); toast('Respaldo importado');
+  }).catch(()=>toast('Archivo de respaldo inválido'));
+  e.target.value='';
+};
+
+/* ---------- ejemplo ---------- */
+$('#btnExample').onclick = async()=>{
+  if(!pristine() && !(await ask('Se reemplazará el contenido actual por un ejemplo (el actual queda guardado).'))) return;
+  saveNow();
+  S = newState();
+  if(!company.name){Object.assign(company,{name:'Constructora Ejemplo S.R.L.',taxId:'30-12345678-9',phone:'+54 11 5555-1234',email:'contacto@constructoraejemplo.com',address:'Av. Siempreviva 742, Ciudad'});store.set('pp_company',company)}
+  Object.assign(S,{title:'Ampliación de vivienda - 2 dormitorios y baño',deadline:'60 días hábiles',validDays:15,tax:21,taxLabel:'IVA',advance:30,discount:3,
+    payment:'30% de anticipo a la firma, 40% a mitad de obra contra avance, 30% restante a la entrega final.',
+    notes:'Incluye materiales y mano de obra detallados. No incluye trámites municipales, planos ni honorarios profesionales. Cualquier trabajo adicional se presupuestará por separado. Precios sujetos a variación pasado el período de validez.'});
+  S.client = {name:'Juan Martínez',phone:'5491155551234',email:'juan@correo.com',address:'Calle Los Pinos 123'};
+  const I=(desc,unit,qty,price)=>({id:uid(),desc,unit,qty,price});
+  S.sections=[
+    {id:uid(),title:'Demolición y preliminares',items:[I('Demolición de muro existente de ladrillo común','m²',18,6500),I('Retiro de escombros en volquete','gl',1,95000),I('Replanteo y limpieza de terreno','gl',1,48000)]},
+    {id:uid(),title:'Albañilería',items:[I('Mampostería de ladrillo hueco 18 cm, incluye materiales y mano de obra','m²',64,23500),I('Revoque grueso y fino interior','m²',120,11800),I('Contrapiso y carpeta con pendiente','m²',42,14200)]},
+    {id:uid(),title:'Instalaciones',items:[I('Instalación eléctrica completa (bocas, tablero, cableado)','bocas',24,18500),I('Instalación sanitaria baño completo: agua fría/caliente y cloacas','gl',1,265000)]},
+    {id:uid(),title:'Terminaciones',items:[I('Colocación de porcelanato 60x60, incluye pegamento y pastina','m²',42,19800),I('Pintura látex interior, dos manos','m²',160,4300)]}
+  ];
+  fillStatic(); renderSections(); scheduleSave(); window.scrollTo({top:0,behavior:'smooth'}); toast('Ejemplo cargado');
+};
+
+/* ---------- PDF ---------- */
+const hex2rgb = h=>{h=(h||'#1f4e79').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+const mix = (rgb,t)=>rgb.map(v=>Math.round(v+(255-v)*t));
+// jsPDF (Helvetica) solo soporta Latin-1: se reemplazan símbolos fuera de ese rango
+const pdfText = s=>String(s??'').replace(/[−–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF€]/g,'');
+
+function buildPDF(){
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:'a4',compress:true});
+  const PW = 210, PH = 297, M = 15, CW = PW-2*M;
+  const acc = hex2rgb(company.accent), accLight = mix(acc,0.9), ink=[27,36,48], muted=[100,112,127];
+  const c = calc(); const cur = company.currency||'$';
+  const m = n=>pdfText(`${cur} ${nf.format(n)}`);
+  const T = pdfText;
+
+  // --- encabezado ---
+  doc.setFillColor(...acc); doc.rect(0,0,PW,5,'F');
+  let y = 14, textX = M;
+  if(company.logo){
+    const maxW=40,maxH=22; const r=Math.min(maxW/company.logoW,maxH/company.logoH);
+    const w=company.logoW*r,h=company.logoH*r;
+    try{doc.addImage(company.logo, company.logo.startsWith('data:image/png')?'PNG':'JPEG', M, y, w, h)}catch(e){}
+    textX = M+w+5;
+  }
+  doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  const nameLines = doc.splitTextToSize(T(company.name||'Mi empresa'), 105-(textX-M));
+  doc.text(nameLines, textX, y+5);
+  let ty = y+5+nameLines.length*6;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...muted);
+  [company.taxId&&('ID fiscal: '+company.taxId), company.address, [company.phone,company.email].filter(Boolean).join('  |  '), company.web].filter(Boolean).forEach(l=>{
+    doc.splitTextToSize(T(l),105-(textX-M)).forEach(x=>{doc.text(x,textX,ty);ty+=4})
+  });
+  // bloque derecho
+  doc.setTextColor(...acc); doc.setFont('helvetica','bold'); doc.setFontSize(22);
+  doc.text('PRESUPUESTO',PW-M,y+7,{align:'right'});
+  doc.setTextColor(...ink); doc.setFontSize(10);
+  const d0 = parseDate(S.date), d1 = new Date(d0); d1.setDate(d1.getDate()+num(S.validDays));
+  doc.text(T('N° '+(S.number||'-')),PW-M,y+14,{align:'right'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...muted);
+  doc.text('Fecha: '+fmtDate(d0),PW-M,y+19.5,{align:'right'});
+  if(num(S.validDays)>0) doc.text('Válido hasta: '+fmtDate(d1),PW-M,y+24,{align:'right'});
+
+  y = Math.max(ty, y+28)+4;
+  doc.setDrawColor(...acc); doc.setLineWidth(0.6); doc.line(M,y,PW-M,y); y+=6;
+
+  // --- cliente / trabajo ---
+  const colW = CW/2-3;
+  const block = (x,label,lines)=>{
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...acc); doc.text(label,x,y);
+    let yy=y+5; doc.setTextColor(...ink);
+    lines.forEach((l,i)=>{ doc.setFont('helvetica',i===0?'bold':'normal'); doc.setFontSize(i===0?10.5:9);
+      if(i>0) doc.setTextColor(...muted);
+      doc.splitTextToSize(T(l.text||l),colW).forEach(s=>{doc.text(s,x,yy);yy+=i===0?5:4.3}) });
+    return yy;
+  };
+  const cl = [S.client.name||'—', S.client.address, S.client.phone&&('Tel: '+S.client.phone), S.client.email].filter(Boolean);
+  const wk = [S.title||'—', S.deadline&&('Plazo de ejecución: '+S.deadline)].filter(Boolean);
+  const y1 = block(M,'PARA',cl), y2 = block(M+CW/2+3,'TRABAJO / OBRA',wk);
+  y = Math.max(y1,y2)+3;
+
+  // --- tabla ---
+  const body = [];
+  let n = 0;
+  S.sections.forEach((sec,si)=>{
+    const items = sec.items.filter(i=>i.desc||num(i.price));
+    if(!items.length) return; n++;
+    body.push([{content:T(`${n}. ${sec.title||'Detalle'}`),colSpan:6,styles:{fillColor:accLight,fontStyle:'bold',textColor:acc,fontSize:9.5}}]);
+    items.forEach((it,j)=>body.push([`${n}.${j+1}`,T(it.desc),T(it.unit),qf.format(num(it.qty)),m(num(it.price)).replace(cur+' ',''),m(itemSub(it)).replace(cur+' ','')]));
+  });
+  if(!body.length) body.push([{content:'(Sin ítems)',colSpan:6,styles:{halign:'center',textColor:muted}}]);
+  doc.autoTable({
+    startY:y, margin:{left:M,right:M,bottom:22},
+    head:[['Ítem','Descripción','Unidad','Cant.',`Precio unit. (${T(cur)})`,`Subtotal (${T(cur)})`]],
+    body, theme:'plain',
+    styles:{font:'helvetica',fontSize:9,cellPadding:{top:2.2,bottom:2.2,left:2,right:2},textColor:ink,lineColor:[223,228,234],lineWidth:{bottom:0.2},overflow:'linebreak',valign:'middle'},
+    headStyles:{fillColor:acc,textColor:255,fontStyle:'bold',fontSize:8.5,lineWidth:0},
+    columnStyles:{0:{cellWidth:13,textColor:muted},1:{cellWidth:'auto'},2:{cellWidth:16,halign:'center'},3:{cellWidth:16,halign:'right'},4:{cellWidth:29,halign:'right'},5:{cellWidth:30,halign:'right',fontStyle:'bold'}},
+    didParseCell:d=>{ if(d.section==='head'&&d.column.index>=3) d.cell.styles.halign='right'; if(d.section==='head'&&d.column.index===2) d.cell.styles.halign='center'; },
+    rowPageBreak:'avoid'
+  });
+  y = doc.lastAutoTable.finalY + 6;
+
+  const need = h=>{ if(y+h > PH-22){ doc.addPage(); y = 18; } };
+
+  // --- totales ---
+  const rows = [['Subtotal',m(c.subtotal)]];
+  if(num(S.discount)>0) rows.push([`Descuento (${qf.format(num(S.discount))}%)`,'- '+m(c.discount)]);
+  if(num(S.tax)>0) rows.push([`${T(S.taxLabel||'Impuesto')} (${qf.format(num(S.tax))}%)`,m(c.tax)]);
+  need(rows.length*6+14+(num(S.advance)>0?14:0));
+  const bx = PW-M-85;
+  doc.setFontSize(9.5);
+  rows.forEach(r=>{doc.setFont('helvetica','normal');doc.setTextColor(...muted);doc.text(r[0],bx,y);doc.setTextColor(...ink);doc.text(r[1],PW-M,y,{align:'right'});y+=6});
+  doc.setFillColor(...acc); doc.roundedRect(bx-3,y-4.5,88,10,1.5,1.5,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(11.5);
+  doc.text('TOTAL',bx,y+2); doc.text(m(c.total),PW-M-2,y+2,{align:'right'}); y+=12;
+  if(num(S.advance)>0){
+    doc.setFontSize(9.5); doc.setTextColor(...ink);
+    doc.setFont('helvetica','normal'); doc.text(`Anticipo requerido (${qf.format(num(S.advance))}%)`,bx,y); doc.text(m(c.advance),PW-M,y,{align:'right'}); y+=6;
+    doc.text('Saldo a la entrega',bx,y); doc.text(m(c.balance),PW-M,y,{align:'right'}); y+=6;
+  }
+  y+=4;
+
+  // --- condiciones ---
+  const para = (label,text)=>{
+    if(!text||!text.trim()) return;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    const lines = doc.splitTextToSize(T(text),CW);
+    need(10);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(...acc); doc.text(label,M,y); y+=4.5;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...ink);
+    lines.forEach(l=>{need(5);doc.text(l,M,y);y+=4.3}); y+=3;
+  };
+  para('FORMA DE PAGO',S.payment);
+  para('CONDICIONES Y OBSERVACIONES',S.notes);
+  if(num(S.validDays)>0) para('VALIDEZ',`Este presupuesto tiene una validez de ${num(S.validDays)} días corridos desde su emisión (hasta el ${fmtDate(d1)}).`);
+
+  // --- firmas ---
+  need(34); y += 14;
+  doc.setDrawColor(...muted); doc.setLineWidth(0.3);
+  doc.line(M,y,M+75,y); doc.line(PW-M-75,y,PW-M,y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...muted);
+  doc.text(T(company.name?'Firma y aclaración - '+company.name:'Firma y aclaración'),M+37.5,y+4.5,{align:'center'});
+  doc.text('Conformidad del cliente',PW-M-37.5,y+4.5,{align:'center'});
+  doc.text('Fecha de aceptación: ____ / ____ / ________',PW-M-37.5,y+10,{align:'center'});
+
+  // --- pie ---
+  const pages = doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i); doc.setDrawColor(223,228,234); doc.setLineWidth(0.2); doc.line(M,PH-14,PW-M,PH-14);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...muted);
+    doc.text(T([company.name,company.phone,company.email].filter(Boolean).join('  |  ')),M,PH-9);
+    doc.text(T(`Presupuesto N° ${S.number||'-'}  -  Página ${i} de ${pages}`),PW-M,PH-9,{align:'right'});
+  }
+  return doc;
+}
+
+let last = null;
+function fileName(){
+  const slug = s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
+  return ['Presupuesto',slug(S.number),slug(S.client.name)].filter(Boolean).join('-')+'.pdf';
+}
+function message(){
+  return `Hola${S.client.name?' '+S.client.name:''}, te envío el presupuesto N° ${S.number}${S.title?' ('+S.title+')':''} por un total de ${money(calc().total)}. Quedo a disposición para cualquier consulta.${company.name?'\n\n'+company.name:''}`;
+}
+$('#btnPdf').onclick = ()=>{
+  if(!window.jspdf){toast('No se cargó la librería de PDF');return}
+  if(pristine()){toast('Completá al menos un ítem o el cliente');return}
+  try{
+    const doc = buildPDF();
+    const blob = doc.output('blob'); const name = fileName();
+    last = {blob,name,file:new File([blob],name,{type:'application/pdf'})};
+    commitNumber(); saveNow();
+    $('#sendInfo').textContent = `${name} · ${(blob.size/1024).toFixed(0)} KB · ${doc.getNumberOfPages()} pág.`;
+    const canShare = false;
+    $('#sShare').hidden = !canShare;
+    $('#sWa').href = `https://wa.me/${(S.client.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent(message())}`;
+    $('#msgBox').value = message();
+    $('#dlgSend').showModal();
+  }catch(err){console.error(err);toast('Error al generar el PDF: '+err.message)}
+};
+$('#sClose').onclick = ()=>$('#dlgSend').close();
+$('#sDownload').onclick = ()=>saveFile(last.name,last.blob);
+$('#sShare').onclick = async()=>{
+  try{ await navigator.share({files:[last.file],title:`Presupuesto N° ${S.number}`,text:message()}); }
+  catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir; descargá el PDF'); }
+};
+$('#sMail').onclick = async()=>{
+  const box=$('#msgBox');
+  try{await navigator.clipboard.writeText(box.value);toast('Mensaje copiado')}catch(e){box.focus();box.select();toast('Seleccionado: copialo manualmente')}
+};
+
+/* ---------- inicio ---------- */
+(function init(){
+  const all = store.get('pp_budgets',{}); const lastId = store.get('pp_last');
+  if(lastId && all[lastId]) loadBudget(all[lastId]);
+  else { S = newState(); fillStatic(); renderSections(); }
+  if(!company.name) $('#companyCard').open = true;
+  window.__pp = {get state(){return S}, buildPDF, calc};
+})();
+})();
+</script>
